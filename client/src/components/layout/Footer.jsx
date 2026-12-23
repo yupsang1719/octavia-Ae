@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { Phone, Mail, MapPin, Send } from 'lucide-react'
 import { usePractice } from '../../contexts/PracticeContext'
+import { getFinance } from '../../utils/finance'
 import { splitPracticeName } from '../../utils/splitPracticeName'
 import { useTreatments } from '../../hooks/useTreatments'
 import { hasPriceList } from '../../utils/priceList'
@@ -264,6 +265,15 @@ export default function Footer() {
           </div>
         </div>
       </div>
+
+      {/* FCA disclosure (practices offering Chrysalis finance) */}
+      {getFinance(slug) && (
+        <div className="border-t border-white/8">
+          <p className="container-wide py-5 text-[11px] font-sans text-white/40 leading-relaxed">
+            {getFinance(slug).disclosure}
+          </p>
+        </div>
+      )}
 
       {/* Bottom bar */}
       <div className="border-t border-white/8">

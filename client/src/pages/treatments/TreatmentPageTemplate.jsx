@@ -5,6 +5,8 @@ import SchemaMarkup from '../../components/ui/SchemaMarkup'
 import FAQAccordion from '../../components/ui/FAQAccordion'
 import BeforeAfterSlider from '../../components/ui/BeforeAfterSlider'
 import FinancePlaceholder from '../../components/ui/FinancePlaceholder'
+import ChrysalisCalculator from '../../components/ui/ChrysalisCalculator'
+import { getFinance } from '../../utils/finance'
 import BookingModal from '../../components/ui/BookingModal'
 import { useBookingModal } from '../../hooks/useBookingModal'
 import { faqSchema, treatmentSchema, breadcrumbSchema } from '../../utils/schema'
@@ -240,6 +242,8 @@ function BeforeAfterSection({ treatmentId }) {
 
 // ── Pricing ───────────────────────────────────────────────────────────────────
 function Pricing({ treatment }) {
+  const { slug } = usePractice()
+  const finance = treatment.financeAvailable ? getFinance(slug) : null
   return (
     <section className="section-padding bg-white">
       <div className="container-wide">
@@ -260,12 +264,22 @@ function Pricing({ treatment }) {
             </div>
             <div className="px-6 py-5 bg-white space-y-3">
               <p className="font-sans text-sm text-brand-muted leading-relaxed">{treatment.priceNote}</p>
-              {treatment.financeAvailable && <FinancePlaceholder />}
+              {treatment.financeAvailable && !finance && <FinancePlaceholder />}
               <p className="font-sans text-xs text-brand-subtle">
                 Prices quoted at consultation may vary based on individual assessment.
               </p>
             </div>
           </motion.div>
+          {finance && (
+            <motion.div className="mt-10" {...fadeUp(0.15)}>
+              <h3 className="font-sans text-xl font-medium text-brand-dark mb-2">Spread the cost</h3>
+              <p className="font-sans text-sm text-brand-muted mb-6">
+                See the monthly payment plans available for your treatment.
+              </p>
+              <ChrysalisCalculator src={finance.widgetSrc} />
+              <p className="font-sans text-xs text-brand-subtle leading-relaxed mt-6">{finance.disclosure}</p>
+            </motion.div>
+          )}
         </div>
       </div>
     </section>
