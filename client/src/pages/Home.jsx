@@ -1,4 +1,6 @@
 import { Helmet } from 'react-helmet-async'
+import FinanceBanner from '../components/ui/FinanceBanner'
+import { hasFinance } from '../utils/finance'
 import Hero           from '../components/sections/Hero'
 import TrustBar       from '../components/sections/TrustBar'
 import ServicesGrid   from '../components/sections/ServicesGrid'
@@ -56,6 +58,13 @@ export default function Home() {
 
       {/* Section 4: USPs + NHS card */}
       <USPSection />
+
+      {/* Finance nudge — practices with Chrysalis finance only */}
+      {hasFinance(slug) && (
+        <div className="container-wide">
+          <FinanceBanner />
+        </div>
+      )}
 
       {/* Section 5: Team */}
       <TeamSection />

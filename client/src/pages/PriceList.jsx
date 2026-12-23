@@ -8,6 +8,7 @@ import BookingModal from '../components/ui/BookingModal'
 import { useBookingModal } from '../hooks/useBookingModal'
 import { usePractice } from '../contexts/PracticeContext'
 import { SITE_URL } from '../utils/seo'
+import FinanceBanner from '../components/ui/FinanceBanner'
 
 function PriceTable({ category, items, index }) {
   return (
@@ -91,6 +92,7 @@ export default function PriceList() {
 
       <section className="section-padding bg-white">
         <div className="container-wide max-w-4xl">
+          <FinanceBanner className="mb-12" />
           {categories === null ? (
             <div className="flex justify-center py-16">
               <div className="w-7 h-7 border-2 border-brand-green border-t-transparent rounded-full animate-spin" />

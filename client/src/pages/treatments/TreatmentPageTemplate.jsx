@@ -274,7 +274,7 @@ function Pricing({ treatment }) {
             <motion.div className="mt-10" {...fadeUp(0.15)}>
               <h3 className="font-sans text-xl font-medium text-brand-dark mb-2">Spread the cost</h3>
               <p className="font-sans text-sm text-brand-muted mb-6">
-                See the monthly payment plans available for your treatment.
+                Enter the price from your treatment plan to see your monthly payments.
               </p>
               <ChrysalisCalculator src={finance.widgetSrc} />
               <p className="font-sans text-xs text-brand-subtle leading-relaxed mt-6">{finance.disclosure}</p>
