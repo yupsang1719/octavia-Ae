@@ -10,11 +10,11 @@ const DEFAULTS = {
   whatsapp:         '447584965468',
   instagram:        'https://instagram.com/octaviadental',
   googleMapsUrl:    'https://maps.google.com/?q=Octavia+Dental+Godalming',
-  tagline:          'Private dental care in Godalming, Surrey.',
+  tagline:          'Private dental care & facial aesthetics in Godalming, Surrey.',
   type:             'private',
   freeConsultation: false,
   bookingLabel:     'Book Appointment',
-  metaTitle:        'Octavia Dental | Godalming, Surrey',
+  metaTitle:        'Octavia Dental | Dental & Facial Aesthetics in Godalming, Surrey',
   metaDesc:         'Private dental care and facial aesthetics in Godalming, Surrey.',
   hours:            [],
 }

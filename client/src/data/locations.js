@@ -5,7 +5,7 @@ const AESTHETIC_LOCATIONS = [
     name: 'Godalming',
     zone: 1,
     h1: 'Your Private Dentist in Godalming',
-    metaTitle: 'Private Dentist Godalming GU7 | Octavia Dental',
+    metaTitle: 'Private Dentist & Facial Aesthetics Godalming GU7 | Octavia Dental',
     metaDesc: 'Private dental & facial aesthetics clinic in Godalming, Surrey GU7. Implants, Invisalign, anti-wrinkle injections. No waiting list. New patients welcome this week.',
     distance: 'We are based in the heart of Godalming, just off the High Street.',
     nhs_note: false,

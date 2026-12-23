@@ -16,10 +16,10 @@ const practices = [
     email:   'info@octavia-dental.co.uk',
     whatsapp: '447584965468',
     type:    'private',
-    tagline: 'Private dental care in Godalming, Surrey.',
+    tagline: 'Private dental care & facial aesthetics in Godalming, Surrey.',
     instagram: 'https://instagram.com/octaviadental',
     googleMapsUrl: 'https://maps.google.com/?q=Octavia+Dental+Godalming',
-    metaTitle: 'Octavia Dental | Godalming, Surrey',
+    metaTitle: 'Octavia Dental | Dental & Facial Aesthetics in Godalming, Surrey',
     metaDesc:  'Private dental care and facial aesthetics in Godalming, Surrey. Dental implants, Invisalign, cosmetic dentistry and anti-wrinkle treatments.',
     hours: [
       { day: 'Monday',    hours: '8:30 am – 6:00 pm', closed: false },
