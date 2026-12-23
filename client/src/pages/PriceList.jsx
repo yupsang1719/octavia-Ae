@@ -68,7 +68,7 @@ export default function PriceList() {
   return (
     <>
       <Helmet>
-        <title>Price List | {metaTitle}</title>
+        <title>{`Price List | ${metaTitle}`}</title>
         <meta name="description" content={desc} />
         <link rel="canonical" href={`${SITE_URL}/prices`} />
         <meta property="og:title"       content={`Price List | ${name}`} />

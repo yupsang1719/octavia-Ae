@@ -86,7 +86,7 @@ export default function BlogPost() {
   return (
     <>
       <Helmet>
-        <title>{post.seoTitle || post.title} | Octavia Dental Godalming</title>
+        <title>{`${post.seoTitle || post.title} | Octavia Dental Godalming`}</title>
         <meta name="description" content={post.seoDesc || post.excerpt} />
         <link rel="canonical" href={`${SITE_URL}/blog/${post.slug}`} />
         <meta property="og:title" content={post.title} />

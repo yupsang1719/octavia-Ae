@@ -33,7 +33,7 @@ export default function Contact() {
   return (
     <>
       <Helmet>
-        <title>Contact Us | {metaTitle}</title>
+        <title>{`Contact Us | ${metaTitle}`}</title>
         <meta name="description" content={`Contact ${name}. Call ${phone} or email us. ${address}.`} />
         <link rel="canonical" href={`${SITE_URL}/contact`} />
         <meta property="og:title"       content={`Contact Us | ${name}`} />

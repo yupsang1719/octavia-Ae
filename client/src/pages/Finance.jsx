@@ -61,7 +61,7 @@ export default function Finance() {
   return (
     <>
       <Helmet>
-        <title>Dental Finance | {metaTitle}</title>
+        <title>{`Dental Finance | ${metaTitle}`}</title>
         <meta name="description" content={desc} />
         <link rel="canonical" href={`${SITE_URL}/finance`} />
         <meta property="og:title"       content={`Dental Finance | ${name}`} />
