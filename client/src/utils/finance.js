@@ -13,3 +13,4 @@ const CHRYSALIS = {
 }
 
 export const getFinance = slug => CHRYSALIS[slug] || null
+export const hasFinance = slug => Boolean(CHRYSALIS[slug])

@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { Phone, Mail, MapPin, Send } from 'lucide-react'
 import { usePractice } from '../../contexts/PracticeContext'
-import { getFinance } from '../../utils/finance'
+import { getFinance, hasFinance } from '../../utils/finance'
 import { splitPracticeName } from '../../utils/splitPracticeName'
 import { useTreatments } from '../../hooks/useTreatments'
 import { hasPriceList } from '../../utils/priceList'
@@ -82,6 +82,7 @@ export default function Footer() {
 
   const practiceLinks = [
     ...(hasPriceList(slug) ? [{ label: 'Price List', href: '/prices' }] : []),
+    ...(hasFinance(slug) ? [{ label: 'Finance', href: '/finance' }] : []),
     { label: 'Our Team',       href: '/our-team' },
     { label: 'Gallery',        href: '/gallery' },
     { label: 'Blog',           href: '/blog' },

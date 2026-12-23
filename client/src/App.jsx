@@ -52,6 +52,7 @@ const Blog             = lazy(() => import('./pages/Blog'))
 const BlogPost         = lazy(() => import('./pages/BlogPost'))
 const Contact          = lazy(() => import('./pages/Contact'))
 const PriceList        = lazy(() => import('./pages/PriceList'))
+const Finance          = lazy(() => import('./pages/Finance'))
 const PrivacyPolicy    = lazy(() => import('./pages/PrivacyPolicy'))
 const CookiePolicy     = lazy(() => import('./pages/CookiePolicy'))
 const NotFound         = lazy(() => import('./pages/NotFound'))
@@ -194,6 +195,7 @@ export default function App() {
             <Route path="/blog/:slug"                    element={<BlogPost />} />
             <Route path="/contact"                       element={<Contact />} />
             <Route path="/prices"                        element={<PriceList />} />
+            <Route path="/finance"                       element={<Finance />} />
             <Route path="/privacy-policy"                element={<PrivacyPolicy />} />
             <Route path="/cookie-policy"                 element={<CookiePolicy />} />
             <Route path="*"                              element={<NotFound />} />

@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom'
 import { usePractice } from '../../contexts/PracticeContext'
 import { splitPracticeName } from '../../utils/splitPracticeName'
 import { hasPriceList } from '../../utils/priceList'
+import { hasFinance } from '../../utils/finance'
 
 const FALLBACK_TREATMENTS = [
   { label: 'General Dentistry',    href: '/treatments/general-dentistry' },
@@ -55,6 +56,7 @@ const LOCATION_LINKS_BY_PRACTICE = {
 const mainLinks = [
   { label: 'Facial Aesthetics', href: '/facial-aesthetics' },
   { label: 'Prices',            href: '/prices' },
+  { label: 'Finance',           href: '/finance' },
   { label: 'Our Team',          href: '/our-team' },
   { label: 'Gallery',           href: '/gallery' },
   { label: 'Blog',              href: '/blog' },
@@ -244,7 +246,7 @@ export default function MobileMenu({ isOpen, onClose, onOpenBooking, treatments 
             <nav className="flex-1 overflow-y-auto px-7 py-4 relative z-10">
               <SubGroup label={isPrivate ? 'Treatments' : 'NHS Treatments'} items={treatmentLinks} onClose={onClose} />
 
-              {mainLinks.filter(l => (l.href !== '/facial-aesthetics' || slug === 'octavia-aesthetic') && (l.href !== '/prices' || hasPriceList(slug))).map((link, i) => (
+              {mainLinks.filter(l => (l.href !== '/facial-aesthetics' || slug === 'octavia-aesthetic') && (l.href !== '/prices' || hasPriceList(slug)) && (l.href !== '/finance' || hasFinance(slug))).map((link, i) => (
                 <StaggerLink
                   key={link.href}
                   href={link.href}
