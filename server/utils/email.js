@@ -266,6 +266,8 @@ function substituteMergeTags(text, vars) {
     .replace(/\{\{name\}\}/g,      vars.name      || '')
     .replace(/\{\{treatment\}\}/g, vars.treatment  || '')
     .replace(/\{\{clinician\}\}/g, vars.clinician  || '')
+    .replace(/\{\{visitDate\}\}/g, vars.visitDate  || '')
+    .replace(/\{\{note\}\}/g,      vars.note       || '')
     .replace(/\{\{practiceName\}\}/g, 'Octavia Dental')
     .replace(/\{\{phone\}\}/g, '01483 958205')
 }
@@ -335,10 +337,14 @@ export async function sendTemplateEmail({ to, name, subject, bodyHtml, templateT
     return
   }
 
-  const firstName  = (name || '').split(' ')[0]
-  const mergeVars  = { firstName, name, ...vars }
+  const firstName  = vars.firstName || (name || '').split(' ')[0]
+  const escape     = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  const note       = escape((vars.note || '').trim())
+  const mergeVars  = { firstName, name, ...vars, note }
+  // A personal note goes at the top unless the template places {{note}} itself
+  const body = note && !bodyHtml.includes('{{note}}') ? `<p>${note}</p>${bodyHtml}` : bodyHtml
   const resolvedSubject  = substituteMergeTags(subject, mergeVars)
-  const resolvedBodyHtml = substituteMergeTags(bodyHtml, mergeVars)
+  const resolvedBodyHtml = substituteMergeTags(body, mergeVars)
 
   const html = buildTemplateHtml({
     firstName,

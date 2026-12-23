@@ -1,5 +1,6 @@
 import axios from 'axios'
 import EmailTemplate from '../models/EmailTemplate.js'
+import DentallyPatient from '../models/DentallyPatient.js'
 import { sendTemplateEmail } from '../utils/email.js'
 
 const BASE        = process.env.DENTALLY_BASE_URL || 'https://api.dentally.co/v1'
@@ -9,73 +10,179 @@ const authHeaders = () => ({
   'User-Agent': 'OctaviaDental/1.0',
 })
 
-// Fetch patients who had an appointment in the last N days.
-// Fetches patients from /patients endpoint (appointments list requires broader permissions).
-// Filters by last_visit_date / last_contacted_at if available on the patient record,
-// otherwise returns all patients with an email (capped at 500).
-async function fetchRecentPatients(days = 30) {
-  const since = new Date()
-  since.setDate(since.getDate() - days)
+// Turn a failed Dentally request into a message an admin can act on.
+function dentallyError(err) {
+  const status = err.response?.status
+  if (!status) return `Could not reach Dentally (${err.message})`
+  if (status === 429) return 'Dentally rate limit reached. Wait a few minutes and try again.'
+  if (status === 401) {
+    const auth    = err.response.headers?.['www-authenticate'] || ''
+    const expired = /expired/i.test(auth)
+    return expired
+      ? 'Dentally API token has expired. Create a new token in Dentally and update DENTALLY_API_KEY on the server.'
+      : 'Dentally rejected the API token. Check DENTALLY_API_KEY on the server.'
+  }
+  const data = err.response.data || {}
+  const msg  = data.error?.message || data.message || (typeof data.error === 'string' ? data.error : '') || err.message
+  return `Dentally responded ${status}: ${msg}`
+}
 
-  let page = 1
-  let all = []
+// ── Recent patients (from completed appointments) ─────────────────────────────
 
+// Patient-friendly wording for Dentally appointment reasons, used in {{treatment}}.
+const REASON_LABELS = {
+  'hygiene':               'hygiene appointment',
+  'exam':                  'check-up',
+  'exam and hygiene':      'check-up and hygiene appointment',
+  'exam + scale & polish': 'check-up and hygiene appointment',
+  'continuing treatment':  'treatment',
+  'emergency':             'emergency appointment',
+  'review':                'review appointment',
+  'implant consultation':  'implant consultation',
+  'rct final':             'root canal treatment',
+  'other':                 'appointment',
+}
+const friendlyReason = reason =>
+  REASON_LABELS[(reason || '').trim().toLowerCase()] || (reason ? reason.trim().toLowerCase() : 'appointment')
+
+const titleCase = s => (s || '').trim().toLowerCase().replace(/(^|[\s-])\p{L}/gu, m => m.toUpperCase())
+
+// "Dr Ana Biel" from Dentally's practitioner record (drops "- Ex", fixes ALL CAPS).
+// Only dentists get their title; therapists/hygienists are shown by name.
+function clinicianName(p) {
+  const u     = p?.user || {}
+  const clean = v => titleCase((v || '').replace(/\s*-\s*ex\s*$/i, ''))
+  const name  = `${clean(u.first_name)} ${clean(u.last_name)}`.trim()
+  const title = (u.title || '').trim().replace(/\.$/, '')
+  return /^dr$/i.test(title) ? `Dr ${name}` : name
+}
+
+async function dentallyGetAll(path, key, params, maxPages = 20) {
+  let page = 1, all = []
   while (true) {
-    let response
-    try {
-      response = await axios.get(`${BASE}/patients`, {
-        headers: authHeaders(),
-        params: { per_page: 100, page },
-        timeout: 15000,
-      })
-    } catch (err) {
-      const status = err.response?.status || 'network error'
-      const msg    = err.response?.data?.message || err.response?.data?.error || err.message
-      console.error('[Dentally] Patients error:', status, msg)
-      throw new Error(`Dentally responded ${status}: ${msg}`)
-    }
-
-    const data     = response.data
-    const patients = data.patients || data.data || (Array.isArray(data) ? data : [])
-
-    all = all.concat(patients)
-
-    const meta       = data.meta || data.pagination || {}
-    const totalPages = meta.total_pages || meta.last_page || meta.pageCount || null
-    const done = !patients.length
-      || (totalPages !== null && page >= totalPages)
-      || (totalPages === null && patients.length < 100)
-      || page >= 5   // cap at 500 patients
-    if (done) break
+    const { data, headers } = await axios.get(`${BASE}${path}`, {
+      headers: authHeaders(), params: { ...params, per_page: 100, page }, timeout: 20000,
+    })
+    trackRate(headers)
+    all = all.concat(data[key] || [])
+    const totalPages = data.meta?.total_pages || 1
+    if (page >= totalPages || page >= maxPages) break
     page++
   }
+  return all
+}
 
-  const normalised = all.map(p => {
-    // Grab any last-visit date field Dentally exposes
-    const lastVisitRaw = p.last_visit_date || p.last_contacted_at || p.last_appointment_at
-      || p.last_appointment_date || p.updated_at || ''
+// Dentally allows 100 requests per hour for the whole practice (all tokens share it).
+// Patient details are cached in MongoDB for 30 days; new lookups stop while some
+// allowance is left for other admin pages.
+const PATIENT_CACHE_MS   = 30 * 24 * 60 * 60 * 1000
+const RESERVE_REQUESTS   = 10
+const rateLimit          = { remaining: null, reset: null }
+function trackRate(headers = {}) {
+  if (headers['x-ratelimit-remaining'] != null) rateLimit.remaining = Number(headers['x-ratelimit-remaining'])
+  if (headers['x-ratelimit-reset'] != null)     rateLimit.reset     = Number(headers['x-ratelimit-reset']) * 1000
+}
 
-    return {
-      id:               String(p.id),
-      firstName:        p.first_name  || '',
-      lastName:         p.last_name   || '',
-      name:             `${p.first_name || ''} ${p.last_name || ''}`.trim(),
-      email:            p.email_address || p.email || '',
-      phone:            p.mobile_phone  || p.phone || '',
-      marketingConsent: !!(p.marketing_consent || p.marketingConsent),
-      lastVisit:        lastVisitRaw,
-      lastTreatment:    '',
-      lastClinician:    '',
-    }
-  }).filter(p => p.email)
+let practitionerCache = { list: null, at: 0 }
+async function getPractitioners() {
+  if (practitionerCache.list && Date.now() - practitionerCache.at < 24 * 60 * 60 * 1000) return practitionerCache.list
+  const list = await dentallyGetAll('/practitioners', 'practitioners', {}, 5)
+  practitionerCache = { list, at: Date.now() }
+  return list
+}
 
-  // If patients have a usable last-visit date, filter to the last N days
-  const withDate = normalised.filter(p => p.lastVisit)
-  if (withDate.length > 0) {
-    return normalised.filter(p => !p.lastVisit || new Date(p.lastVisit) >= since)
+// Patients with a completed appointment between `from` and `to` (Date objects),
+// newest visit first, with their latest treatment and clinician for personalisation.
+async function fetchRecentPatients(from, to) {
+  let appointments, practitioners
+  try {
+    [appointments, practitioners] = await Promise.all([
+      dentallyGetAll('/appointments', 'appointments', { after: from.toISOString(), before: to.toISOString() }),
+      getPractitioners(),
+    ])
+  } catch (err) {
+    const message = dentallyError(err)
+    console.error('[Dentally] Appointments error:', message)
+    throw new Error(message)
   }
 
-  return normalised
+  const clinicians = new Map(practitioners.map(p => [p.id, clinicianName(p)]))
+
+  // Latest completed appointment per patient
+  const latest = new Map()
+  for (const a of appointments) {
+    if (a.state !== 'Completed' || !a.patient_id) continue
+    const prev = latest.get(a.patient_id)
+    const visits = (prev?.visits || 0) + 1
+    if (!prev || new Date(a.start_time) > new Date(prev.appt.start_time)) latest.set(a.patient_id, { appt: a, visits })
+    else prev.visits = visits
+  }
+
+  // Newest visits first, so if the hourly allowance runs out the most recent patients are filled in
+  const ids = [...latest.keys()].sort((a, b) => new Date(latest.get(b).appt.start_time) - new Date(latest.get(a).appt.start_time))
+  const cached = new Map(
+    (await DentallyPatient.find({ dentallyId: { $in: ids }, fetchedAt: { $gt: new Date(Date.now() - PATIENT_CACHE_MS) } }).lean())
+      .map(d => [d.dentallyId, d])
+  )
+
+  let pending = 0
+  for (const id of ids) {
+    if (cached.has(id)) continue
+    if (rateLimit.remaining !== null && rateLimit.remaining <= RESERVE_REQUESTS) { pending++; continue }
+    try {
+      const { data, headers } = await axios.get(`${BASE}/patients/${id}`, { headers: authHeaders(), timeout: 15000 })
+      trackRate(headers)
+      const p = data.patient || data
+      const doc = {
+        dentallyId: p.id, firstName: p.first_name, preferredName: p.preferred_name, lastName: p.last_name,
+        email: p.email_address, phone: p.mobile_phone, marketing: p.marketing === true,
+        useEmail: p.use_email !== false, active: p.active !== false, fetchedAt: new Date(),
+      }
+      await DentallyPatient.updateOne({ dentallyId: p.id }, { $set: doc }, { upsert: true })
+      cached.set(id, doc)
+    } catch (err) {
+      const status = err.response?.status
+      if (status === 401) throw new Error(dentallyError(err))
+      if (status === 429) { rateLimit.remaining = 0; pending++; continue }
+      // any other error: skip this patient
+    }
+  }
+
+  const patients = ids
+    .map(id => cached.get(id))
+    .filter(p => p && p.active && p.email && p.useEmail)
+    .map(p => {
+      const { appt, visits } = latest.get(p.dentallyId)
+      const first = titleCase(p.preferredName || p.firstName)
+      return {
+        id:               String(p.dentallyId),
+        firstName:        first,
+        lastName:         titleCase(p.lastName),
+        name:             `${first} ${titleCase(p.lastName)}`.trim(),
+        email:            p.email,
+        phone:            p.phone || '',
+        marketingConsent: p.marketing === true,
+        lastVisit:        appt.start_time,
+        lastTreatment:    friendlyReason(appt.reason),
+        lastReason:       appt.reason || '',
+        lastClinician:    clinicians.get(appt.practitioner_id) || titleCase(appt.practitioner_name),
+        visits,
+      }
+    })
+
+  return { patients, pending, resetAt: pending && rateLimit.reset ? new Date(rateLimit.reset).toISOString() : null }
+}
+
+// Personal merge values for one patient (bulk and single sends).
+export function patientVars(patient) {
+  return {
+    firstName: patient.firstName || (patient.name || '').split(' ')[0],
+    treatment: patient.lastTreatment || '',
+    clinician: patient.lastClinician || '',
+    visitDate: patient.lastVisit
+      ? new Date(patient.lastVisit).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'Europe/London' })
+      : '',
+  }
 }
 
 export async function getSlots(req, res) {
@@ -107,13 +214,19 @@ export async function bookAppointment(req, res) {
   }
 }
 
-export async function getMarketingPatients(_req, res) {
+// GET /api/dentally/patients?from=YYYY-MM-DD&to=YYYY-MM-DD  (default: last 30 days)
+export async function getMarketingPatients(req, res) {
   if (!process.env.DENTALLY_API_KEY) {
     return res.json({ patients: [], configured: false })
   }
+  const isDate = v => /^\d{4}-\d{2}-\d{2}$/.test(v || '')
+  const to   = isDate(req.query.to)   ? new Date(`${req.query.to}T23:59:59Z`)   : new Date()
+  const from = isDate(req.query.from) ? new Date(`${req.query.from}T00:00:00Z`) : new Date(to.getTime() - 30 * 864e5)
+  if (from > to)                        return res.status(400).json({ error: 'Start date must be before end date.' })
+  if (to - from > 366 * 864e5)          return res.status(400).json({ error: 'Choose a range of a year or less.' })
   try {
-    const patients = await fetchRecentPatients(30)
-    res.json({ patients, configured: true })
+    const { patients, pending, resetAt } = await fetchRecentPatients(from, to)
+    res.json({ patients, pending, resetAt, configured: true, from: from.toISOString(), to: to.toISOString() })
   } catch (err) {
     res.status(502).json({ error: err.message })
   }
@@ -128,13 +241,15 @@ export async function getPatientAppointments(req, res) {
       timeout: 15000,
     })
 
-    const appointments = (data.appointments || data.data || []).map(a => ({
-      id:        a.id,
-      date:      a.start_time || a.date || a.appointment_date,
-      treatment: a.description || a.treatment || a.reason || '',
-      clinician: a.practitioner?.name || a.clinician || '',
-      status:    a.state || a.status || '',
-    }))
+    const appointments = (data.appointments || [])
+      .filter(a => !a.cancelled_at && !a.did_not_attend_at)
+      .map(a => ({
+        id:        a.id,
+        date:      a.start_time,
+        treatment: a.reason || '',
+        clinician: titleCase((a.practitioner_name || '').replace(/\s*-\s*ex\s*$/i, '')),
+        status:    a.state || '',
+      }))
 
     const now  = new Date()
     const past = appointments
@@ -146,8 +261,7 @@ export async function getPatientAppointments(req, res) {
 
     res.json({ past, upcoming })
   } catch (err) {
-    const detail = err.response?.data || err.message
-    res.status(502).json({ error: err.message, detail })
+    res.status(502).json({ error: dentallyError(err) })
   }
 }
 
@@ -165,7 +279,7 @@ export async function sendSingle(req, res) {
       subject:      template.subject,
       bodyHtml:     template.bodyHtml,
       templateType: template.type,
-      vars,
+      vars:         { ...patientVars(patient), ...vars },
     })
     res.json({ ok: true })
   } catch (err) {
@@ -242,7 +356,7 @@ export async function sendCampaign(req, res) {
         subject:      template.subject,
         bodyHtml:     template.bodyHtml,
         templateType: template.type,
-        vars:         { ...extraVars },
+        vars:         { ...patientVars(patient), ...extraVars },
       })
       results.sent.push(patient.email)
     } catch (err) {

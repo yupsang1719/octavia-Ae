@@ -10,9 +10,33 @@ function substitute(text, vars) {
     .replace(/\{\{name\}\}/g,      vars.name      || '')
     .replace(/\{\{treatment\}\}/g, vars.treatment  || '')
     .replace(/\{\{clinician\}\}/g, vars.clinician  || '')
+    .replace(/\{\{visitDate\}\}/g, vars.visitDate  || '')
+    .replace(/\{\{note\}\}/g,      escapeHtml(vars.note || ''))
     .replace(/\{\{practiceName\}\}/g, 'Octavia Dental')
     .replace(/\{\{phone\}\}/g, '01483 958205')
 }
+
+const escapeHtml = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+
+// Same as the server: personal note at the top unless the template places {{note}}
+function bodyWithNote(bodyHtml, note) {
+  const n = (note || '').trim()
+  return n && !bodyHtml.includes('{{note}}') ? `<p>${escapeHtml(n)}</p>${bodyHtml}` : bodyHtml
+}
+
+const visitDateLabel = d => d
+  ? new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'Europe/London' })
+  : ''
+
+const isoDay = d => d.toISOString().slice(0, 10)
+const daysAgo = n => { const d = new Date(); d.setDate(d.getDate() - n); return isoDay(d) }
+
+const RANGES = [
+  { id: '7',  label: 'Last 7 days',  days: 7 },
+  { id: '14', label: 'Last 14 days', days: 14 },
+  { id: '30', label: 'Last 30 days', days: 30 },
+  { id: '90', label: 'Last 90 days', days: 90 },
+]
 
 function formatDate(d) {
   if (!d) return ''
@@ -34,24 +58,13 @@ function PatientPanel({ patient, templates, onClose, onSent }) {
   const [error, setError]               = useState('')
 
   const template = templates.find(t => t._id === templateId)
-  const firstName = (patient.name || '').split(' ')[0]
-  const mergeVars = { firstName, name: patient.name, ...vars }
+  const firstName = patient.firstName || (patient.name || '').split(' ')[0]
+  const mergeVars = { firstName, name: patient.name, visitDate: visitDateLabel(patient.lastVisit), ...vars }
 
   useEffect(() => {
     setLoadingAppts(true)
     axios.get(`/api/dentally/patients/${patient.id}/appointments`)
-      .then(({ data }) => {
-        setAppointments(data)
-        // Pre-fill from last appointment
-        const last = data.past?.[0]
-        if (last) {
-          setVars(v => ({
-            ...v,
-            treatment: last.treatment || '',
-            clinician: last.clinician || '',
-          }))
-        }
-      })
+      .then(({ data }) => setAppointments(data))
       .catch(() => setAppointments({ past: [], upcoming: [] }))
       .finally(() => setLoadingAppts(false))
   }, [patient.id])
@@ -159,7 +172,7 @@ function PatientPanel({ patient, templates, onClose, onSent }) {
                       value={vars.treatment}
                       onChange={e => setVars(v => ({ ...v, treatment: e.target.value }))}
                       className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm font-sans focus:outline-none focus:ring-2 focus:ring-brand-green"
-                      placeholder="e.g. Air Flow Hygiene"
+                      placeholder="e.g. hygiene appointment"
                     />
                   </div>
                   <div>
@@ -199,7 +212,7 @@ function PatientPanel({ patient, templates, onClose, onSent }) {
                   className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-brand-green text-white text-sm font-sans font-medium rounded-lg hover:bg-brand-green/90 transition-colors disabled:opacity-50"
                 >
                   <Send size={14} />
-                  {sending ? 'Sending…' : `Send to ${patient.name.split(' ')[0]}`}
+                  {sending ? 'Sending…' : `Send to ${firstName}`}
                 </button>
               )}
             </div>
@@ -231,7 +244,7 @@ function PatientPanel({ patient, templates, onClose, onSent }) {
                     <p className="text-base font-semibold text-brand-green font-sans mb-4">Hi {firstName},</p>
                     <div
                       className="blog-body text-sm"
-                      dangerouslySetInnerHTML={{ __html: substitute(template.bodyHtml, mergeVars) }}
+                      dangerouslySetInnerHTML={{ __html: substitute(bodyWithNote(template.bodyHtml, vars.note), mergeVars) }}
                     />
                     {template.type === 'review_request' && (
                       <div className="mt-5 pt-4 border-t border-gray-100 text-center">
@@ -270,6 +283,13 @@ export default function AdminPatients() {
   const [result, setResult]           = useState(null)
   const [search, setSearch]           = useState('')
   const [consentOnly, setConsentOnly] = useState(false)
+  const [range, setRange]             = useState('30')
+  const [from, setFrom]               = useState(daysAgo(30))
+  const [to, setTo]                   = useState(isoDay(new Date()))
+  const [loadedLabel, setLoadedLabel] = useState('')
+  const [pending, setPending]         = useState(null)
+  const [clinician, setClinician]     = useState('')
+  const [treatment, setTreatment]     = useState('')
   const [error, setError]             = useState('')
   const [activePatient, setActivePatient] = useState(null)
 
@@ -280,20 +300,31 @@ export default function AdminPatients() {
     }).catch(() => {})
   }, [])
 
-  async function loadPatients() {
+  async function loadPatients(fromDay = from, toDay = to) {
     setLoading(true)
     setError('')
     setResult(null)
     try {
-      const { data } = await axios.get('/api/dentally/patients')
+      const { data } = await axios.get('/api/dentally/patients', { params: { from: fromDay, to: toDay } })
       setConfigured(data.configured !== false)
       setPatients(data.patients || [])
+      setPending(data.pending ? { count: data.pending, resetAt: data.resetAt } : null)
       setSelected(new Set())
+      setClinician('')
+      setTreatment('')
+      setLoadedLabel(`${formatDate(fromDay)} – ${formatDate(toDay)}`)
     } catch (err) {
       setError(err.response?.data?.error || 'Failed to load patients.')
     } finally {
       setLoading(false)
     }
+  }
+
+  function pickRange(r) {
+    setRange(r.id)
+    const f = daysAgo(r.days), t = isoDay(new Date())
+    setFrom(f); setTo(t)
+    loadPatients(f, t)
   }
 
   function toggleAll(filtered) {
@@ -329,7 +360,11 @@ export default function AdminPatients() {
     const matchSearch  = !q || p.name.toLowerCase().includes(q) || p.email.toLowerCase().includes(q)
     const matchConsent = !consentOnly || p.marketingConsent
     return matchSearch && matchConsent
+      && (!clinician || p.lastClinician === clinician)
+      && (!treatment || p.lastTreatment === treatment)
   })
+
+  const options = key => [...new Set(patients.map(p => p[key]).filter(Boolean))].sort()
 
   const allSelected    = filtered.length > 0 && filtered.every(p => selected.has(p.id))
   const selectedTemplate = templates.find(t => t._id === templateId)
@@ -348,7 +383,7 @@ export default function AdminPatients() {
       <div className="mb-6">
         <h1 className="font-serif text-2xl text-brand-dark">Patients</h1>
         <p className="text-sm text-brand-muted font-sans mt-0.5">
-          Patients who visited in the last 30 days. Click a patient to preview and send individually, or select multiple for bulk send.
+          Patients who attended an appointment in the chosen dates, newest first. Click a patient to preview and send individually, or select several for a bulk send.
         </p>
       </div>
 
@@ -364,6 +399,17 @@ export default function AdminPatients() {
         </div>
       )}
 
+      {pending && (
+        <div className="mb-5 flex items-start gap-2 px-4 py-3 bg-amber-50 border border-amber-200 rounded-lg text-sm text-amber-800 font-sans">
+          <Clock size={15} className="mt-0.5 flex-shrink-0" />
+          <span>
+            {pending.count} more patient{pending.count !== 1 ? 's' : ''} still to load. Dentally allows 100 requests an hour, so the
+            rest will be added when you reload{pending.resetAt ? ` after ${new Date(pending.resetAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}` : ' later'}.
+            Patients already loaded are saved, so this only happens the first time.
+          </span>
+        </div>
+      )}
+
       {result && (
         <div className="mb-5 px-4 py-4 bg-green-50 border border-green-200 rounded-lg text-sm text-green-800 font-sans">
           <div className="flex items-center gap-2 font-medium mb-1"><CheckCircle size={15} /> Sent</div>
@@ -371,17 +417,39 @@ export default function AdminPatients() {
         </div>
       )}
 
-      {/* Controls */}
-      <div className="flex flex-wrap items-center gap-3 mb-4">
-        <button
-          onClick={loadPatients}
-          disabled={loading}
-          className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg text-sm font-sans text-brand-dark hover:border-brand-green transition-colors disabled:opacity-50"
-        >
-          <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
-          {patients.length ? 'Refresh' : 'Load last 30 days'}
-        </button>
+      {/* Date range */}
+      <div className="flex flex-wrap items-center gap-2 mb-4">
+        {RANGES.map(r => (
+          <button
+            key={r.id}
+            onClick={() => pickRange(r)}
+            disabled={loading}
+            className={`px-3 py-1.5 rounded-full text-sm font-sans border transition-colors disabled:opacity-50 ${
+              range === r.id ? 'bg-brand-green text-white border-brand-green' : 'border-gray-300 text-brand-dark hover:border-brand-green'
+            }`}
+          >
+            {r.label}
+          </button>
+        ))}
+        <div className="flex items-center gap-2 ml-1">
+          <input type="date" value={from} max={to} onChange={e => { setFrom(e.target.value); setRange('custom') }}
+            className="border border-gray-200 rounded-lg px-2 py-1.5 text-sm font-sans focus:outline-none focus:ring-2 focus:ring-brand-green" aria-label="From date" />
+          <span className="text-sm text-brand-subtle">to</span>
+          <input type="date" value={to} min={from} max={isoDay(new Date())} onChange={e => { setTo(e.target.value); setRange('custom') }}
+            className="border border-gray-200 rounded-lg px-2 py-1.5 text-sm font-sans focus:outline-none focus:ring-2 focus:ring-brand-green" aria-label="To date" />
+          <button
+            onClick={() => loadPatients()}
+            disabled={loading || !from || !to}
+            className="flex items-center gap-2 px-4 py-1.5 border border-gray-300 rounded-lg text-sm font-sans text-brand-dark hover:border-brand-green transition-colors disabled:opacity-50"
+          >
+            <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
+            {patients.length ? 'Reload' : 'Load patients'}
+          </button>
+        </div>
+      </div>
 
+      {/* Filters + bulk send */}
+      <div className="flex flex-wrap items-center gap-3 mb-4">
         {patients.length > 0 && (
           <>
             <div className="relative">
@@ -393,6 +461,16 @@ export default function AdminPatients() {
                 className="pl-8 pr-3 py-2 border border-gray-200 rounded-lg text-sm font-sans focus:outline-none focus:ring-2 focus:ring-brand-green focus:border-transparent w-52"
               />
             </div>
+            <select value={clinician} onChange={e => setClinician(e.target.value)} aria-label="Clinician"
+              className="border border-gray-200 rounded-lg px-3 py-2 text-sm font-sans focus:outline-none focus:ring-2 focus:ring-brand-green">
+              <option value="">All clinicians</option>
+              {options('lastClinician').map(c => <option key={c} value={c}>{c}</option>)}
+            </select>
+            <select value={treatment} onChange={e => setTreatment(e.target.value)} aria-label="Treatment"
+              className="border border-gray-200 rounded-lg px-3 py-2 text-sm font-sans focus:outline-none focus:ring-2 focus:ring-brand-green">
+              <option value="">All treatments</option>
+              {options('lastTreatment').map(t => <option key={t} value={t}>{t.charAt(0).toUpperCase() + t.slice(1)}</option>)}
+            </select>
             <label className="flex items-center gap-2 cursor-pointer select-none text-sm font-sans text-brand-muted">
               <input
                 type="checkbox"
@@ -429,7 +507,8 @@ export default function AdminPatients() {
 
       {selectedTemplate && selected.size > 0 && (
         <div className="mb-3 px-3 py-2 bg-brand-green/5 border border-brand-green/20 rounded-lg text-xs font-sans text-brand-green">
-          Will send "<strong>{selectedTemplate.name}</strong>" to {selected.size} patient{selected.size !== 1 ? 's' : ''} without preview.
+          Will send "<strong>{selectedTemplate.name}</strong>" to {selected.size} patient{selected.size !== 1 ? 's' : ''} without preview,
+          each personalised with their first name, treatment, clinician and visit date.
           {selectedTemplate.type === 'review_request' && ' Includes Google review button.'}
         </div>
       )}
@@ -441,6 +520,7 @@ export default function AdminPatients() {
             <Users size={14} className="text-brand-muted" />
             <span className="text-xs font-sans text-brand-muted">
               {filtered.length} patient{filtered.length !== 1 ? 's' : ''}
+              {loadedLabel && ` · ${loadedLabel}`}
               {selected.size > 0 && ` · ${selected.size} selected for bulk send`}
             </span>
           </div>
@@ -454,7 +534,9 @@ export default function AdminPatients() {
                 <th className="px-3 py-3 text-left font-medium">Name</th>
                 <th className="px-3 py-3 text-left font-medium hidden sm:table-cell">Email</th>
                 <th className="px-3 py-3 text-left font-medium hidden md:table-cell">Last visit</th>
-                <th className="px-3 py-3 text-left font-medium hidden lg:table-cell">Consent</th>
+                <th className="px-3 py-3 text-left font-medium hidden lg:table-cell">Treatment</th>
+                <th className="px-3 py-3 text-left font-medium hidden lg:table-cell">Clinician</th>
+                <th className="px-3 py-3 text-left font-medium hidden xl:table-cell">Consent</th>
                 <th className="px-3 py-3 w-8" />
               </tr>
             </thead>
@@ -467,8 +549,13 @@ export default function AdminPatients() {
                   </td>
                   <td className="px-3 py-3 font-sans font-medium text-brand-dark">{p.name}</td>
                   <td className="px-3 py-3 text-brand-muted font-sans hidden sm:table-cell">{p.email}</td>
-                  <td className="px-3 py-3 text-brand-muted font-sans hidden md:table-cell">{formatDate(p.lastVisit) || '—'}</td>
-                  <td className="px-3 py-3 hidden lg:table-cell">
+                  <td className="px-3 py-3 text-brand-muted font-sans hidden md:table-cell whitespace-nowrap">
+                    {formatDate(p.lastVisit) || '—'}
+                    {p.visits > 1 && <span className="ml-1.5 text-xs text-brand-subtle">({p.visits} visits)</span>}
+                  </td>
+                  <td className="px-3 py-3 text-brand-muted font-sans hidden lg:table-cell first-letter:uppercase">{p.lastTreatment || '—'}</td>
+                  <td className="px-3 py-3 text-brand-muted font-sans hidden lg:table-cell whitespace-nowrap">{p.lastClinician || '—'}</td>
+                  <td className="px-3 py-3 hidden xl:table-cell">
                     {p.marketingConsent
                       ? <span className="text-xs px-2 py-0.5 rounded-full bg-green-50 text-green-700 font-medium font-sans">Yes</span>
                       : <span className="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-400 font-medium font-sans">No</span>}
@@ -490,7 +577,7 @@ export default function AdminPatients() {
 
       {!loading && patients.length === 0 && configured && (
         <div className="text-center py-16 text-brand-muted font-sans text-sm">
-          Click "Load patients from Dentally" to fetch patients.
+          {loadedLabel ? 'No patients attended an appointment in these dates.' : 'Choose a date range to load patients from Dentally.'}
         </div>
       )}
     </div>

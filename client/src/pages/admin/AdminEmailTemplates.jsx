@@ -113,6 +113,8 @@ export default function AdminEmailTemplates() {
             ['{{name}}',      'Patient full name'],
             ['{{treatment}}', 'Treatment name'],
             ['{{clinician}}', 'Clinician name'],
+            ['{{visitDate}}', 'Date of last visit, e.g. 23 December'],
+            ['{{note}}',      'Personal note (added at the top if not placed)'],
             ['{{practiceName}}', 'Practice name'],
             ['{{phone}}',     'Practice phone'],
           ].map(([tag, desc]) => (
