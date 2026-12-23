@@ -152,7 +152,7 @@ export async function sendReviewRequest({ name, email, note, treatment, visitDat
           <img src="${LOGO_BASE64}" alt="" width="36" height="36" style="display:block;width:36px;height:36px;border-radius:8px"/>
         </td>
         <td style="vertical-align:middle">
-          <div style="font-size:14px;font-weight:700;color:#2D5A1E;line-height:1.2;font-family:Arial,sans-serif">Octavia Dental &amp; Facial Aesthetics</div>
+          <div style="font-size:14px;font-weight:700;color:#2D5A1E;line-height:1.2;font-family:Arial,sans-serif">Octavia Dental</div>
           <div style="font-size:11px;color:#888;margin-top:2px;font-family:Arial,sans-serif">Godalming, Surrey</div>
         </td>
       </tr>
@@ -214,7 +214,7 @@ export async function sendReviewRequest({ name, email, note, treatment, visitDat
               </td>
               <td style="vertical-align:middle">
                 <div style="font-size:14px;font-weight:700;color:#2D5A1E">${sigName}</div>
-                <div style="font-size:12px;color:#666;margin-top:2px">Octavia Dental &amp; Facial Aesthetics · 01483 958205</div>
+                <div style="font-size:12px;color:#666;margin-top:2px">Octavia Dental · 01483 958205</div>
               </td>
             </tr>
           </table>
@@ -266,7 +266,7 @@ function substituteMergeTags(text, vars) {
     .replace(/\{\{name\}\}/g,      vars.name      || '')
     .replace(/\{\{treatment\}\}/g, vars.treatment  || '')
     .replace(/\{\{clinician\}\}/g, vars.clinician  || '')
-    .replace(/\{\{practiceName\}\}/g, 'Octavia Dental &amp; Facial Aesthetics')
+    .replace(/\{\{practiceName\}\}/g, 'Octavia Dental')
     .replace(/\{\{phone\}\}/g, '01483 958205')
 }
 
@@ -295,7 +295,7 @@ function buildTemplateHtml({ firstName, bodyHtml, includeReviewCta }) {
     <table cellpadding="0" cellspacing="0"><tr>
       <td style="vertical-align:middle;padding-right:10px"><img src="${LOGO_BASE64}" alt="" width="36" height="36" style="display:block;border-radius:8px"/></td>
       <td style="vertical-align:middle">
-        <div style="font-size:14px;font-weight:700;color:#2D5A1E">Octavia Dental &amp; Facial Aesthetics</div>
+        <div style="font-size:14px;font-weight:700;color:#2D5A1E">Octavia Dental</div>
         <div style="font-size:11px;color:#888;margin-top:2px">Godalming, Surrey</div>
       </td>
     </tr></table>
@@ -310,7 +310,7 @@ function buildTemplateHtml({ firstName, bodyHtml, includeReviewCta }) {
           <td style="vertical-align:middle;padding-right:14px"><div style="width:42px;height:42px;background:#2D5A1E;border-radius:50%;text-align:center;line-height:42px;font-size:15px;font-weight:700;color:#fff">OD</div></td>
           <td style="vertical-align:middle">
             <div style="font-size:13px;font-weight:700;color:#2D5A1E">The Octavia Dental team</div>
-            <div style="font-size:11px;color:#666;margin-top:2px">Octavia Dental &amp; Facial Aesthetics · 01483 958205</div>
+            <div style="font-size:11px;color:#666;margin-top:2px">Octavia Dental · 01483 958205</div>
           </td>
         </tr></table>
       </td></tr>

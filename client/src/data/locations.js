@@ -5,12 +5,12 @@ const AESTHETIC_LOCATIONS = [
     name: 'Godalming',
     zone: 1,
     h1: 'Your Private Dentist in Godalming',
-    metaTitle: 'Private Dentist Godalming GU7 | Octavia Dental & Facial Aesthetics',
+    metaTitle: 'Private Dentist Godalming GU7 | Octavia Dental',
     metaDesc: 'Private dental & facial aesthetics clinic in Godalming, Surrey GU7. Implants, Invisalign, anti-wrinkle injections. No waiting list. New patients welcome this week.',
     distance: 'We are based in the heart of Godalming, just off the High Street.',
     nhs_note: false,
     intro: [
-      'Godalming is home to Octavia Dental & Facial Aesthetics — our purpose-built private dental clinic on Lower South Street, moments from the town centre. If you live in Godalming or the surrounding GU7 area, we are your nearest specialist private dentist.',
+      'Godalming is home to Octavia Dental — our purpose-built private dental clinic on Lower South Street, moments from the town centre. If you live in Godalming or the surrounding GU7 area, we are your nearest specialist private dentist.',
       'Our clinic brings together two highly experienced specialist dentists under one roof: Dr Ali, our implant and restorative specialist, and Dr Ana, our cosmetic dentist and facial aesthetics expert. Whether you are looking for dental implants, Invisalign, composite bonding, or anti-wrinkle injections, you will receive specialist-level care at every visit.',
       'We do not operate an NHS waiting list, which means new patients from Godalming are seen promptly. Your consultation can typically be booked within days. We pride ourselves on being the dental practice that Godalming residents trust for their most important treatments — the ones that change how they look and feel every day.',
       'Our patients come from across the GU7 postcode — from central Godalming, Farncombe, Milford and Witley. If you have been looking for a private dentist in Godalming who offers the full range of modern dental and aesthetic treatments, we would love to welcome you.',
@@ -35,7 +35,7 @@ const AESTHETIC_LOCATIONS = [
     distance: '10 minutes from Guildford town centre via the A3100.',
     nhs_note: true,
     intro: [
-      'Octavia Dental & Facial Aesthetics is just 10 minutes from Guildford town centre — making us one of the most accessible specialist private dental practices for Guildford residents who cannot get the treatment they need locally.',
+      'Octavia Dental is just 10 minutes from Guildford town centre — making us one of the most accessible specialist private dental practices for Guildford residents who cannot get the treatment they need locally.',
       'Guildford has significant demand for private dental care, driven in part by the continued difficulty of registering with an NHS dentist in the area. Many Guildford patients have been told they are not eligible for NHS treatments such as cosmetic bonding, implants or orthodontics, and are looking for a trusted private alternative without travelling to London.',
       'At Octavia Dental, Dr Ali leads our implant and restorative dentistry, while Dr Ana specialises in cosmetic dentistry and facial aesthetics. Between them, they cover everything from a simple teeth whitening session to a full smile makeover or complex implant case. Guildford patients typically comment on how different the experience feels — genuinely personal, unhurried, and focused on what they actually want from their smile.',
       'The journey from Guildford is straightforward: take the A3100 south through Farncombe and you will reach our Lower South Street practice in under 15 minutes. There is ample parking on-site, and for those travelling by train, Farncombe station is a seven-minute walk from the practice.',
@@ -85,7 +85,7 @@ const AESTHETIC_LOCATIONS = [
     distance: '20 minutes from Farnham via the A31.',
     nhs_note: true,
     intro: [
-      'Octavia Dental & Facial Aesthetics in Godalming is just 20 minutes from Farnham — accessible via the A31 east to Guildford, then the A3100 south into Godalming. For Farnham residents looking for a specialist private dentist who offers the full range of modern treatments, we are a straightforward and worthwhile drive.',
+      'Octavia Dental in Godalming is just 20 minutes from Farnham — accessible via the A31 east to Guildford, then the A3100 south into Godalming. For Farnham residents looking for a specialist private dentist who offers the full range of modern treatments, we are a straightforward and worthwhile drive.',
       'Farnham is a thriving town with a sophisticated patient base, and the demand for quality private dental and cosmetic treatments continues to grow. Yet access to genuine specialists — particularly for dental implants, Invisalign and facial aesthetics — can require travelling beyond the immediate area. Octavia Dental is the natural destination for Farnham patients who want specialist expertise without going to London.',
       'Dr Ali is one of Surrey\'s most experienced implant dentists, with extensive postgraduate training in implantology and complex restorative cases. Dr Ana leads cosmetic dentistry and facial aesthetics — offering composite bonding, Invisalign, porcelain veneers, teeth whitening and anti-wrinkle injections to patients who care deeply about both their dental health and their appearance.',
       'We are proud to have built a loyal patient base from the Farnham, Aldershot, Fleet and Bordon areas. Patients from Farnham often comment that the journey takes no longer than the wait time at their previous dental practice — and that the quality of care more than justifies the trip.',
@@ -137,7 +137,7 @@ const AESTHETIC_LOCATIONS = [
     nhs_emphasis: true,
     intro: [
       'If you live in Petersfield, Alton, Liphook or elsewhere in north-east Hampshire and cannot get an NHS dentist, you are not alone. The NHS dental crisis has hit Hampshire particularly hard — with thousands of patients unable to register with an NHS practice and facing years-long waiting lists even for routine care.',
-      'Octavia Dental & Facial Aesthetics in Godalming is just 25 minutes from Petersfield and Liphook via the A3, and approximately 30 minutes from Alton via the A31. We accept new patients from Hampshire immediately — no referral, no waiting list, no compromise on quality.',
+      'Octavia Dental in Godalming is just 25 minutes from Petersfield and Liphook via the A3, and approximately 30 minutes from Alton via the A31. We accept new patients from Hampshire immediately — no referral, no waiting list, no compromise on quality.',
       'We understand that for many Hampshire patients, the decision to go private feels like a last resort. At Octavia Dental, we work to make private dental care as accessible as possible, with transparent pricing and flexible payment options.',
       'Dr Ali leads our implant and restorative work, while Dr Ana specialises in cosmetic dentistry and facial aesthetics — offering Invisalign, composite bonding, veneers and anti-wrinkle injections to patients from across the Hampshire border.',
     ],
@@ -163,7 +163,7 @@ const AESTHETIC_LOCATIONS = [
     intro: [
       'According to NHS figures, 82% of new patients in Surrey are unable to register with an NHS dentist. In Hampshire, the situation is similarly stark — with thousands of residents going years without dental care because they simply cannot access an NHS practice.',
       'The consequences are serious. Untreated dental problems do not resolve on their own. Infections spread. Teeth that could have been saved require extraction. Gum disease advances silently. And the longer treatment is delayed, the more complex and costly it becomes.',
-      'At Octavia Dental & Facial Aesthetics in Godalming, we have made it our mission to offer an accessible, high-quality alternative for patients across Surrey and Hampshire who have been left behind by the NHS. We accept new patients immediately — no referral needed, no waiting list, no registration delays.',
+      'At Octavia Dental in Godalming, we have made it our mission to offer an accessible, high-quality alternative for patients across Surrey and Hampshire who have been left behind by the NHS. We accept new patients immediately — no referral needed, no waiting list, no registration delays.',
       'Our specialist team — Dr Ali for implants and restorative dentistry, and Dr Ana for cosmetic dentistry and facial aesthetics — brings a level of expertise to Godalming that would previously have required a trip to London.',
     ],
     directions: 'We are at Seymour House, Lower South Street, Godalming, GU7 1BZ — accessible from across Surrey and Hampshire via the A3 and A3100.',

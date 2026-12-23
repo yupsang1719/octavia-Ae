@@ -19,7 +19,7 @@ import { hasPriceList } from '../utils/priceList'
 export default function Home() {
   const { metaTitle, metaDesc, slug } = usePractice()
 
-  const title = metaTitle || 'Private Dentist Godalming | Octavia Dental & Facial Aesthetics'
+  const title = metaTitle || 'Private Dentist Godalming | Octavia Dental'
   const desc  = metaDesc  || SITE_DESC
 
   return (

@@ -26,7 +26,7 @@ const EXTRAS = {
 
 const P = PRACTICE || {
   slug: 'octavia-aesthetic',
-  name: 'Octavia Dental & Facial Aesthetics',
+  name: 'Octavia Dental',
   phone: '01483 958205',
   email: 'info@octavia-dental.co.uk',
   address: 'Seymour House, Lower South Street, Godalming, Surrey GU7 1BZ',

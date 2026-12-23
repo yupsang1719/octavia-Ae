@@ -12,7 +12,7 @@ const VIDEO_EXTS  = new Set(['.mp4', '.mov', '.m4v', '.webm'])
 const IMAGE_EXTS  = new Set(['.jpg', '.jpeg', '.png', '.webp'])
 const MAX_BYTES   = 200 * 1024 * 1024
 
-// Patient Stories are only shown on Octavia Dental & Facial Aesthetics
+// Patient Stories are only shown on Octavia Dental
 const STORY_PRACTICE = 'octavia-aesthetic'
 
 // Originals go to the OS temp dir (not /uploads) so they're never publicly served

@@ -100,7 +100,7 @@ function NavItem({ label, href, dropdown, transparent, onHover, onLeave, isHover
         onMouseEnter={() => { setOpen(true); onHover?.() }}
         onMouseLeave={() => { setOpen(false); onLeave?.() }}
       >
-        <button className="relative flex items-center gap-1 text-sm font-sans font-medium px-3 py-2 rounded-full cursor-pointer z-10">
+        <button className="relative flex items-center gap-1 text-sm font-sans font-medium px-2.5 py-2 rounded-full cursor-pointer z-10 whitespace-nowrap">
           {isHovered && (
             <motion.span
               layoutId="nav-pill"
@@ -120,7 +120,7 @@ function NavItem({ label, href, dropdown, transparent, onHover, onLeave, isHover
   return (
     <Link
       to={href}
-      className="relative text-sm font-sans font-medium px-3 py-2 rounded-full"
+      className="relative text-sm font-sans font-medium px-2.5 py-2 rounded-full whitespace-nowrap"
       onMouseEnter={onHover}
       onMouseLeave={onLeave}
     >
@@ -212,7 +212,7 @@ export default function Navbar() {
           </Link>
 
           {/* Desktop nav */}
-          <nav className={`hidden lg:flex items-center gap-1 ${textColor}`} onMouseLeave={() => setHoveredNav(null)}>
+          <nav className={`hidden xl:flex items-center gap-0.5 ${textColor}`} onMouseLeave={() => setHoveredNav(null)}>
             {[
               { id: 'treatments',  label: isPrivate ? 'Treatments' : 'NHS Treatments', dropdown: isPrivate ? treatments : NHS_BAND_LINKS },
               slug === 'octavia-aesthetic' && { id: 'aesthetics', label: 'Facial Aesthetics', href: '/facial-aesthetics' },
@@ -237,10 +237,10 @@ export default function Navbar() {
           </nav>
 
           {/* Desktop right */}
-          <div className="hidden lg:flex items-center gap-5">
+          <div className="hidden xl:flex items-center gap-4">
             <a
               href={`tel:${phoneTel}`}
-              className={`flex items-center gap-1.5 text-sm font-sans font-medium transition-colors hover:text-brand-gold ${textColor}`}
+              className={`flex items-center gap-1.5 text-sm font-sans font-medium whitespace-nowrap transition-colors hover:text-brand-gold ${textColor}`}
             >
               <Phone className="w-3.5 h-3.5" />
               {phone}
@@ -259,7 +259,7 @@ export default function Navbar() {
           {/* Mobile hamburger */}
           <button
             onClick={() => setMobileOpen(true)}
-            className={`lg:hidden p-2 cursor-pointer ${textColor}`}
+            className={`xl:hidden p-2 cursor-pointer ${textColor}`}
             aria-label="Open menu"
           >
             <Menu className="w-5 h-5" />

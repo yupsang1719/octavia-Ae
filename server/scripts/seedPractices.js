@@ -9,17 +9,17 @@ import Practice from '../models/Practice.js'
 const practices = [
   {
     slug:    'octavia-aesthetic',
-    name:    'Octavia Dental & Facial Aesthetics',
+    name:    'Octavia Dental',
     domains: ['octavia-dental.co.uk', 'www.octavia-dental.co.uk'],
     address: 'Seymour House, Lower South Street, Godalming, Surrey GU7 1BZ',
     phone:   '01483 958205',
     email:   'info@octavia-dental.co.uk',
     whatsapp: '447584965468',
     type:    'private',
-    tagline: 'Private dental care & facial aesthetics in Godalming, Surrey.',
+    tagline: 'Private dental care in Godalming, Surrey.',
     instagram: 'https://instagram.com/octaviadental',
     googleMapsUrl: 'https://maps.google.com/?q=Octavia+Dental+Godalming',
-    metaTitle: 'Octavia Dental & Facial Aesthetics | Godalming, Surrey',
+    metaTitle: 'Octavia Dental | Godalming, Surrey',
     metaDesc:  'Private dental care and facial aesthetics in Godalming, Surrey. Dental implants, Invisalign, cosmetic dentistry and anti-wrinkle treatments.',
     hours: [
       { day: 'Monday',    hours: '8:30 am – 6:00 pm', closed: false },

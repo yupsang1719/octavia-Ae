@@ -10,7 +10,7 @@ function substitute(text, vars) {
     .replace(/\{\{name\}\}/g,      vars.name      || '')
     .replace(/\{\{treatment\}\}/g, vars.treatment  || '')
     .replace(/\{\{clinician\}\}/g, vars.clinician  || '')
-    .replace(/\{\{practiceName\}\}/g, 'Octavia Dental & Facial Aesthetics')
+    .replace(/\{\{practiceName\}\}/g, 'Octavia Dental')
     .replace(/\{\{phone\}\}/g, '01483 958205')
 }
 
@@ -217,7 +217,7 @@ function PatientPanel({ patient, templates, onClose, onSent }) {
                       <span className="text-white text-xs font-bold">OD</span>
                     </div>
                     <div>
-                      <p className="text-xs font-semibold text-brand-dark font-sans">Octavia Dental & Facial Aesthetics</p>
+                      <p className="text-xs font-semibold text-brand-dark font-sans">Octavia Dental</p>
                       <p className="text-xs text-brand-subtle font-sans">Godalming, Surrey</p>
                     </div>
                   </div>

@@ -27,7 +27,7 @@ function EmailPreview({ form }) {
         <div style={{ background: '#fff', borderRadius: '10px 10px 0 0', padding: '16px 24px', borderBottom: '1px solid #eef2eb', display: 'flex', alignItems: 'center', gap: 10 }}>
           <img src="/images/icon-192.png" alt="" width={32} height={32} style={{ borderRadius: 7 }} />
           <div>
-            <div style={{ fontSize: 13, fontWeight: 700, color: '#2D5A1E', lineHeight: 1.2 }}>Octavia Dental & Facial Aesthetics</div>
+            <div style={{ fontSize: 13, fontWeight: 700, color: '#2D5A1E', lineHeight: 1.2 }}>Octavia Dental</div>
             <div style={{ fontSize: 10, color: '#888', marginTop: 1 }}>Godalming, Surrey</div>
           </div>
         </div>
@@ -89,7 +89,7 @@ function EmailPreview({ form }) {
             </div>
             <div>
               <div style={{ fontSize: 13, fontWeight: 700, color: '#2D5A1E' }}>{sigName}</div>
-              <div style={{ fontSize: 11, color: '#666', marginTop: 1 }}>Octavia Dental & Facial Aesthetics · 01483 958205</div>
+              <div style={{ fontSize: 11, color: '#666', marginTop: 1 }}>Octavia Dental · 01483 958205</div>
             </div>
           </div>
         </div>

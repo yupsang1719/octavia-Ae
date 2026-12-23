@@ -67,10 +67,10 @@ export default function OurTeam() {
   return (
     <>
       <Helmet>
-        <title>Our Team | Octavia Dental & Facial Aesthetics Godalming</title>
+        <title>Our Team | Octavia Dental Godalming</title>
         <meta name="description" content="Meet the specialist dental team at Octavia Dental in Godalming — GDC registered dentists, hygienists, nurses, and support staff." />
         <link rel="canonical" href={`${SITE_URL}/our-team`} />
-        <meta property="og:title"       content="Our Team | Octavia Dental & Facial Aesthetics" />
+        <meta property="og:title"       content="Our Team | Octavia Dental" />
         <meta property="og:description" content="Meet the team at Octavia Dental, Godalming — specialist dentists and supporting staff." />
         <meta name="twitter:card"       content="summary_large_image" />
       </Helmet>

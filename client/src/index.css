@@ -8,7 +8,7 @@
    Values are space-separated RGB channels (supports opacity modifiers).
 ─────────────────────────────────────────────────────────────────────────── */
 
-/* Octavia Dental & Facial Aesthetics — charcoal black + forest green */
+/* Octavia Dental — charcoal black + forest green */
 :root,
 [data-practice="octavia-aesthetic"] {
   --c-dark:      26 26 26;       /* #1A1A1A — near black                  */

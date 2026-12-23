@@ -79,7 +79,7 @@ export async function generateSitemap(practiceSlug = 'octavia-aesthetic') {
     ...(['octavia-aesthetic', 'new-octavia'].includes(practiceSlug)
       ? [toXml({ url: '/prices', changefreq: 'monthly', priority: '0.8' })]
       : []),
-    ...(practiceSlug === 'new-octavia'
+    ...(['octavia-aesthetic', 'new-octavia'].includes(practiceSlug)
       ? [toXml({ url: '/finance', changefreq: 'monthly', priority: '0.7' })]
       : []),
     ...locations.map(toXml),

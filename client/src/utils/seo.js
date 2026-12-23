@@ -15,7 +15,7 @@ const practice = readInjectedPractice()
 export const PRACTICE = practice
 
 export const SITE_URL  = practice?.domains?.[0] ? `https://${practice.domains[0]}` : 'https://octavia-dental.co.uk'
-export const SITE_NAME = practice?.name || 'Octavia Dental & Facial Aesthetics'
+export const SITE_NAME = practice?.name || 'Octavia Dental'
 export const SITE_DESC = practice?.metaDesc || practice?.tagline ||
   'Private dental & facial aesthetics clinic in Godalming, Surrey. Implants, Invisalign, composite bonding, anti-wrinkle injections. No waiting list. New patients welcome.'
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/images/og-default.webp`

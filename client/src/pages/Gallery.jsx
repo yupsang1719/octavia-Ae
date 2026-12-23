@@ -31,7 +31,7 @@ export default function Gallery() {
   return (
     <>
       <Helmet>
-        <title>Before & After Gallery | Octavia Dental & Facial Aesthetics Godalming</title>
+        <title>Before & After Gallery | Octavia Dental Godalming</title>
         <meta name="description" content="Real patient results from Octavia Dental in Godalming. Before and after photos for dental implants, composite bonding, Invisalign, veneers and more. All images published with patient consent." />
         <link rel="canonical" href={`${SITE_URL}/gallery`} />
       </Helmet>

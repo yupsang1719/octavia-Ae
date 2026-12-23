@@ -74,7 +74,7 @@ export const services = [
 ]
 
 export const practiceNAP = {
-  name:      'Octavia Dental & Facial Aesthetics',
+  name:      'Octavia Dental',
   address:   'Seymour House, Lower South Street, Godalming, Surrey, GU7 1BZ',
   phone:     '01483 958205',
   phoneTel:  '01483958205',

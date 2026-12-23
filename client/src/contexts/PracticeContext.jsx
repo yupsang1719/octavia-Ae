@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState } from 'react'
 
 const DEFAULTS = {
   slug:             'octavia-aesthetic',
-  name:             'Octavia Dental & Facial Aesthetics',
+  name:             'Octavia Dental',
   phone:            '01483 958205',
   phoneTel:         '01483958205',
   email:            'info@octavia-dental.co.uk',
@@ -10,11 +10,11 @@ const DEFAULTS = {
   whatsapp:         '447584965468',
   instagram:        'https://instagram.com/octaviadental',
   googleMapsUrl:    'https://maps.google.com/?q=Octavia+Dental+Godalming',
-  tagline:          'Private dental care & facial aesthetics in Godalming, Surrey.',
+  tagline:          'Private dental care in Godalming, Surrey.',
   type:             'private',
   freeConsultation: false,
   bookingLabel:     'Book Appointment',
-  metaTitle:        'Octavia Dental & Facial Aesthetics | Godalming, Surrey',
+  metaTitle:        'Octavia Dental | Godalming, Surrey',
   metaDesc:         'Private dental care and facial aesthetics in Godalming, Surrey.',
   hours:            [],
 }
